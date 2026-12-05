@@ -20,15 +20,16 @@
 ### What it does
 
 1. **Clean:** `eopkg clean -y` clears stale eopkg locks left by an interrupted run, so they cannot block the steps below.
-2. **Configure-pending:** `eopkg configure-pending -y` finishes configuring any packages left half-installed by an interrupted run.
+2. **Configure-pending:** `eopkg configure-pending` finishes configuring any packages left half-installed by an interrupted run.
 3. **Rebuild-db:** `eopkg rebuild-db -y` rebuilds the eopkg package databases.
-4. **Check:** `eopkg check -y` verifies the installed packages.
+4. **Check:** `eopkg check` verifies the installed packages.
 5. **Update-repo:** `eopkg update-repo -y` refreshes the repository index.
 6. **Upgrade:** `eopkg upgrade -y` upgrades installed packages.
 7. **Remove:** `eopkg rmo -y` (remove-orphans) removes orphaned packages that are no longer needed.
 8. **Flatpak Update:** `flatpak update -y` updates installed Flatpak apps (skipped if Flatpak is not installed).
 
 > **Error handling:** If an `eopkg` step fails, the script prints which step failed and stops with that step's exit code. The Check and Flatpak steps only print a warning and let the script continue; if any warning occurred, the script ends with exit code 2. It exits with 0 when every step succeeds.
+> **Summary:** at the end the script reports how many steps succeeded, how long the run took, and whether a reboot is recommended (detected when the running kernel package was upgraded, or when `/run/reboot-required` exists).
 
 ### Requirements
 
@@ -52,6 +53,31 @@ Run it as your normal user; the script asks for your `sudo` password once and us
 ```bash
 ./update.sh
 ```
+
+### Options
+
+| Option | Meaning |
+| --- | --- |
+| `-h`, `--help` | Show usage and exit |
+| `-V`, `--version` | Show the script version and exit |
+| `-n`, `--dry-run` | Print every command without running anything; needs no password |
+| `-l FILE`, `--log FILE` | Append the same output to `FILE` |
+| `-q`, `--quiet` | Print warnings and errors only (command output still shows) |
+
+```bash
+./update.sh --dry-run          # see exactly what would run
+./update.sh --log ~/solus-update.log
+```
+
+Colours are dropped automatically when the output is redirected, or when `NO_COLOR` is set.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Every step succeeded |
+| `2` | Finished, but at least one optional step warned |
+| any other | The failing step's own exit code; the script stops at that step |
 
 ### Project structure
 
@@ -84,15 +110,16 @@ Released under the [MIT License](LICENSE). Copyright © 2026 Fahad ALGhathbar (�
 ### ماذا يفعل
 
 1. **التنظيف:** `eopkg clean -y` يزيل أقفال eopkg العالقة من تشغيل سابق انقطع، حتى لا تعطّل الخطوات التالية.
-2. **إكمال الإعداد المعلّق:** `eopkg configure-pending -y` يُكمل إعداد الحزم التي بقيت دون إعداد بسبب تشغيل سابق انقطع.
+2. **إكمال الإعداد المعلّق:** `eopkg configure-pending` يُكمل إعداد الحزم التي بقيت دون إعداد بسبب تشغيل سابق انقطع.
 3. **إعادة بناء قاعدة البيانات:** `eopkg rebuild-db -y` يعيد بناء قواعد بيانات الحزم.
-4. **الفحص:** `eopkg check -y` يتحقق من سلامة الحزم المثبتة.
+4. **الفحص:** `eopkg check` يتحقق من سلامة الحزم المثبتة.
 5. **تحديث المستودع:** `eopkg update-repo -y` يحدّث فهرس المستودع.
 6. **الترقية:** `eopkg upgrade -y` يرقّي الحزم المثبتة.
 7. **الإزالة:** `eopkg rmo -y` (remove-orphans) يزيل الحزم اليتيمة التي لم تعد مطلوبة.
 8. **تحديث Flatpak:** `flatpak update -y` يحدّث تطبيقات Flatpak المثبتة (وتُتخطّى هذه الخطوة إذا لم يكن Flatpak مثبتًا).
 
 > **معالجة الأخطاء:** إذا فشلت إحدى خطوات `eopkg` يطبع السكربت اسم الخطوة التي فشلت ويتوقف برمز الخروج نفسه. أما خطوتا الفحص وFlatpak فتطبعان تحذيرًا فقط ويتابع السكربت، وإذا ظهر أي تحذير ينتهي السكربت برمز الخروج 2. وينتهي بالرمز 0 عند نجاح كل الخطوات.
+> **الملخص:** يطبع السكربت في النهاية عدد الخطوات الناجحة، ومدة التشغيل، وهل يُستحسن إعادة التشغيل (يُكتشف عند ترقية حزمة النواة، أو عند وجود `/run/reboot-required`).
 
 ### المتطلبات
 
@@ -116,6 +143,31 @@ chmod +x update.sh
 ```bash
 ./update.sh
 ```
+
+### الخيارات
+
+| الخيار | المعنى |
+| --- | --- |
+| `-h`، `--help` | عرض الاستخدام والخروج |
+| `-V`، `--version` | عرض إصدار السكربت والخروج |
+| `-n`، `--dry-run` | طباعة كل أمر دون تنفيذ شيء، ولا يحتاج كلمة مرور |
+| `-l FILE`، `--log FILE` | إضافة نسخة من الخرج إلى الملف |
+| `-q`، `--quiet` | إظهار التحذيرات والأخطاء فقط (خرج الأوامر يبقى ظاهرًا) |
+
+```bash
+./update.sh --dry-run          # اعرف ما سيُنفَّذ بالضبط
+./update.sh --log ~/solus-update.log
+```
+
+تُلغى الألوان تلقائيًا عند توجيه الخرج إلى ملف، أو عند ضبط `NO_COLOR`.
+
+### رموز الخروج
+
+| الرمز | المعنى |
+| --- | --- |
+| `0` | نجحت كل الخطوات |
+| `2` | انتهى مع تحذير في خطوة اختيارية واحدة على الأقل |
+| أي رمز آخر | رمز خروج الخطوة الفاشلة؛ ويتوقف السكربت عندها |
 
 ### هيكل المشروع
 
